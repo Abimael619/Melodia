@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>🎵 Melodía — Encuentra tu canción, gana premios</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&family=Raleway:wght@400;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#0d0b1e;--surface:#16133a;--surface2:#1f1b4a;--surface3:#2a2562;
+  --c1:#ff3cac;--c2:#ff9c3c;--c3:#ffe03c;--c4:#3cffa8;--c5:#3cc8ff;--c6:#a23cff;
+  --text:#f5f0ff;--muted:#8b7ec8;--border:rgba(255,255,255,0.08);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Nunito',sans-serif;overflow-x:hidden}
+.stars{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.star{position:absolute;border-radius:50%;animation:twinkle 3s infinite alternate}
+@keyframes twinkle{0%{opacity:.2;transform:scale(1)}100%{opacity:.9;transform:scale(1.5)}}
+.mesh{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse 60% 50% at 20% 20%,rgba(255,60,172,.18),transparent 60%),
+             radial-gradient(ellipse 50% 50% at 80% 80%,rgba(60,200,255,.14),transparent 60%),
+             radial-gradient(ellipse 40% 40% at 50% 50%,rgba(162,60,255,.1),transparent 70%)}
+nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;
+  justify-content:space-between;padding:1rem 2rem;
+  background:rgba(13,11,30,.88);backdrop-filter:blur(24px);border-bottom:1px solid var(--border)}
+.nav-logo{font-family:'Raleway',sans-serif;font-weight:900;font-size:1.6rem;
+  background:linear-gradient(90deg,var(--c1),var(--c3),var(--c4));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.nav-links{display:flex;gap:1.5rem;list-style:none}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:.82rem;font-weight:700;transition:color .2s}
+.nav-links a:hover{color:var(--text)}
+.nav-right{display:flex;align-items:center;gap:.6rem}
+.player-coins{display:flex;align-items:center;gap:.4rem;
+  background:linear-gradient(135deg,#ffb300,#ff6d00);
+  padding:.4rem .9rem;border-radius:100px;font-weight:900;font-size:.85rem;color:#000;cursor:pointer;
+  box-shadow:0 0 16px rgba(255,179,0,.5);transition:transform .2s,box-shadow .2s}
+.player-coins:hover{transform:scale(1.06);box-shadow:0 0 28px rgba(255,179,0,.7)}
+.player-lvl{display:flex;align-items:center;gap:.5rem;background:var(--surface2);
+  border:1px solid rgba(162,60,255,.4);padding:.4rem .9rem;border-radius:100px;
+  font-weight:800;font-size:.78rem}
+.lvl-bar-w{width:55px;height:6px;background:var(--surface3);border-radius:3px;overflow:hidden}
+.lvl-bar{height:100%;width:62%;background:linear-gradient(90deg,var(--c6),var(--c5));border-radius:3px;
+  animation:lpulse 2s infinite alternate}
+@keyframes lpulse{0%{filter:brightness(1)}100%{filter:brightness(1.5)}}
+.hero{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;padding:7rem 2rem 4rem}
+.hero-badge{display:inline-flex;align-items:center;gap:.5rem;
+  background:linear-gradient(135deg,rgba(255,60,172,.2),rgba(162,60,255,.2));
+  border:1px solid rgba(255,60,172,.4);border-radius:100px;
+  padding:.4rem 1.2rem;font-size:.72rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;
+  color:var(--c1);margin-bottom:2rem;animation:fadeUp .6s ease both}
+.hero-title{font-family:'Raleway',sans-serif;font-size:clamp(2.8rem,7vw,6.5rem);
+  font-weight:900;line-height:1.0;letter-spacing:-2px;animation:fadeUp .6s .1s ease both}
+.grad{background:linear-gradient(90deg,var(--c1),var(--c3),var(--c4),var(--c5));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  display:inline-block;animation:rainbow 4s linear infinite;background-size:300%}
+@keyframes rainbow{0%{background-position:0%}100%{background-position:300%}}
+.hero-sub{font-size:clamp(.88rem,1.5vw,.95rem);color:var(--muted);max-width:500px;line-height:1.8;
+  margin-top:1.2rem;animation:fadeUp .6s .2s ease both}
+.search-wrap{margin-top:2.5rem;width:100%;max-width:640px;animation:fadeUp .6s .3s ease both}
+.search-box{display:flex;background:var(--surface2);border-radius:50px;overflow:hidden;
+  box-shadow:0 0 0 2px rgba(255,60,172,.35);transition:box-shadow .3s}
+.search-box:focus-within{box-shadow:0 0 0 3px var(--c1),0 0 40px rgba(255,60,172,.3)}
+.search-input{flex:1;background:transparent;border:none;outline:none;
+  padding:1rem 1.5rem;color:var(--text);font-family:'Nunito',sans-serif;font-size:.95rem}
+.search-input::placeholder{color:var(--muted)}
+.search-btn{background:linear-gradient(135deg,var(--c1),var(--c6));color:white;border:none;
+  padding:0 1.75rem;font-family:'Nunito',sans-serif;font-weight:900;font-size:.85rem;
+  letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:filter .2s}
+.search-btn:hover{filter:brightness(1.15)}
+.hot-tags{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.9rem;justify-content:center}
+.hot-tag{background:var(--surface2);border:1px solid var(--border);color:var(--muted);
+  font-size:.75rem;font-weight:700;padding:.3rem .85rem;border-radius:100px;cursor:pointer;transition:all .2s}
+.hot-tag:hover{color:var(--text);border-color:var(--c4);background:rgba(60,255,168,.08);transform:translateY(-2px)}
+.live-bar{position:relative;z-index:1;
+  background:linear-gradient(90deg,var(--surface),rgba(255,60,172,.06),rgba(60,200,255,.06),var(--surface));
+  border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+  padding:.65rem 2rem;display:flex;align-items:center;gap:1.5rem;overflow:hidden}
+.live-pill{display:flex;align-items:center;gap:.4rem;background:rgba(255,60,172,.18);
+  border:1px solid rgba(255,60,172,.4);border-radius:100px;padding:.22rem .7rem;
+  font-size:.68rem;font-weight:900;color:var(--c1);letter-spacing:1px;white-space:nowrap}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--c1);animation:blink 1s infinite}
+@keyframes blink{0%,100%{opacity:1;box-shadow:0 0 6px var(--c1)}50%{opacity:.3;box-shadow:none}}
+.live-stats{display:flex;gap:1.5rem}
+.ls{font-size:.7rem;font-weight:800;color:var(--muted);white-space:nowrap}
+.ls strong{color:var(--text);font-size:.82rem}
+.ticker{flex:1;overflow:hidden;mask-image:linear-gradient(to right,transparent,black 8%,black 92%,transparent)}
+.ticker-inner{display:flex;gap:3rem;animation:tick 28s linear infinite;width:max-content}
+.ticker-item{font-size:.7rem;color:var(--muted);white-space:nowrap}
+.ticker-item .hl{color:var(--c4);font-weight:800}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+section{position:relative;z-index:1;padding:4rem 2rem;max-width:1200px;margin:0 auto}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:2rem;flex-wrap:wrap;gap:1rem}
+.sec-title{font-family:'Raleway',sans-serif;font-size:clamp(1.5rem,3.5vw,2.2rem);font-weight:900;line-height:1.1}
+.c1{color:var(--c1)}.c2{color:var(--c3)}.c3{color:var(--c4)}.c4{color:var(--c5)}
+.see-all{font-size:.7rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;
+  color:var(--muted);text-decoration:none;border-bottom:1px dashed var(--muted);
+  padding-bottom:1px;transition:all .2s}
+.see-all:hover{color:var(--c1);border-color:var(--c1)}
+.rb{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:0 2rem}
+.rb-inner{background:linear-gradient(135deg,#1a0536,#051a36,#031a16);
+  border:1px solid rgba(255,255,255,.09);border-radius:20px;padding:2rem 2.5rem;
+  overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.4);position:relative}
+.rb-glow{position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,60,172,.06),rgba(60,200,255,.06));pointer-events:none}
+.rb-content{display:flex;align-items:center;gap:2rem;flex-wrap:wrap}
+.rb-icon{font-size:3rem;animation:float 3s ease-in-out infinite;filter:drop-shadow(0 0 16px rgba(255,179,0,.6))}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.rb-hl{font-family:'Raleway',sans-serif;font-size:1.4rem;font-weight:900;
+  background:linear-gradient(90deg,var(--c3),var(--c2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.rb-p{font-size:.82rem;color:var(--muted);margin-top:.3rem;max-width:400px;line-height:1.6}
+.rb-chips{display:flex;gap:.85rem;flex-wrap:wrap;margin-left:auto}
+.rchip{display:flex;align-items:center;gap:.6rem;background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:.7rem 1rem;
+  cursor:pointer;transition:all .25s;min-width:130px}
+.rchip:hover{background:rgba(255,255,255,.08);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.rchip-icon{font-size:1.4rem}
+.rchip-name{font-size:.76rem;font-weight:800;color:var(--text)}
+.rchip-cost{font-size:.68rem;font-weight:700;color:var(--c3);margin-top:.1rem}
+.q-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.25rem}
+.q-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  padding:1.5rem;cursor:pointer;transition:all .25s;position:relative;overflow:hidden}
+.q-card:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(0,0,0,.4)}
+.q-card.hot{border-color:rgba(255,60,172,.3);box-shadow:0 0 0 1px rgba(255,60,172,.12)}
+.q-card.hot:hover{box-shadow:0 12px 40px rgba(255,60,172,.2)}
+.q-card.solved{border-color:rgba(60,255,168,.25);opacity:.85}
+.q-card.new-q{border-color:rgba(60,200,255,.3);box-shadow:0 0 0 1px rgba(60,200,255,.1)}
+.q-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:.9rem}
+.q-badge{display:inline-flex;align-items:center;gap:.3rem;font-size:.63rem;font-weight:900;
+  letter-spacing:1.5px;text-transform:uppercase;padding:.28rem .65rem;border-radius:100px}
+.qb-hot{background:rgba(255,60,172,.18);color:var(--c1);border:1px solid rgba(255,60,172,.35)}
+.qb-live{background:rgba(60,255,168,.14);color:var(--c4);border:1px solid rgba(60,255,168,.3)}
+.qb-solved{background:rgba(255,255,255,.06);color:var(--muted);border:1px solid rgba(255,255,255,.1)}
+.qb-new{background:rgba(60,200,255,.14);color:var(--c5);border:1px solid rgba(60,200,255,.3)}
+.q-pts{display:flex;align-items:center;gap:.3rem;font-size:.7rem;font-weight:900;
+  background:linear-gradient(135deg,rgba(255,179,0,.18),rgba(255,109,0,.18));
+  border:1px solid rgba(255,179,0,.3);border-radius:100px;padding:.22rem .6rem;color:var(--c3)}
+.q-text{font-size:1rem;font-weight:700;line-height:1.45;margin-bottom:.8rem}
+.q-lyric{font-size:.78rem;color:var(--muted);background:var(--surface2);
+  border-left:3px solid var(--c6);padding:.5rem .75rem;border-radius:0 8px 8px 0;
+  margin-bottom:1rem;font-style:italic;line-height:1.5}
+.q-footer{display:flex;align-items:center;gap:.6rem;margin-top:.8rem}
+.q-ava{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:.58rem;font-weight:900;color:#fff;flex-shrink:0}
+.q-user{font-size:.73rem;color:var(--muted);font-weight:700}
+.q-gp{font-size:.62rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;
+  padding:.22rem .55rem;border-radius:100px}
+.gp-pop{background:rgba(255,60,172,.15);color:var(--c1)}
+.gp-rock{background:rgba(255,156,60,.15);color:var(--c2)}
+.gp-latino{background:rgba(162,60,255,.15);color:var(--c6)}
+.gp-electro{background:rgba(60,200,255,.15);color:var(--c5)}
+.gp-jazz{background:rgba(60,255,168,.15);color:var(--c4)}
+.q-stats{margin-left:auto;display:flex;gap:.6rem}
+.q-stat{font-size:.7rem;color:var(--muted)}
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:1.2rem}
+.shop-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  padding:1.4rem;text-align:center;position:relative;overflow:hidden;cursor:pointer;transition:all .25s}
+.shop-card::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity .25s;border-radius:16px;pointer-events:none}
+.shop-card:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(0,0,0,.4)}
+.shop-card:hover::before{opacity:1}
+.sc1::before{background:linear-gradient(135deg,rgba(255,60,172,.1),transparent)}
+.sc2::before{background:linear-gradient(135deg,rgba(255,156,60,.1),transparent)}
+.sc3::before{background:linear-gradient(135deg,rgba(162,60,255,.1),transparent)}
+.sc4::before{background:linear-gradient(135deg,rgba(60,200,255,.1),transparent)}
+.sc5::before{background:linear-gradient(135deg,rgba(60,255,168,.1),transparent)}
+.sc6::before{background:linear-gradient(135deg,rgba(255,224,60,.1),transparent)}
+.shop-tag{position:absolute;top:.7rem;right:.7rem;font-size:.58rem;font-weight:900;
+  letter-spacing:1px;text-transform:uppercase;padding:.2rem .5rem;border-radius:100px}
+.st-new{background:rgba(60,255,168,.2);color:var(--c4);border:1px solid rgba(60,255,168,.3)}
+.st-pop{background:rgba(255,60,172,.2);color:var(--c1);border:1px solid rgba(255,60,172,.3)}
+.st-lim{background:rgba(255,224,60,.2);color:var(--c3);border:1px solid rgba(255,224,60,.3)}
+.shop-emo{font-size:2.6rem;margin-bottom:.65rem;display:block}
+.shop-name{font-weight:900;font-size:.9rem;margin-bottom:.3rem}
+.shop-desc{font-size:.7rem;color:var(--muted);line-height:1.5;margin-bottom:.85rem}
+.shop-price{display:inline-flex;align-items:center;gap:.3rem;
+  background:linear-gradient(135deg,rgba(255,179,0,.18),rgba(255,109,0,.12));
+  border:1px solid rgba(255,179,0,.32);border-radius:100px;
+  padding:.35rem .9rem;font-size:.76rem;font-weight:900;color:var(--c3);margin-bottom:.8rem}
+.shop-btn{width:100%;padding:.55rem;background:var(--surface2);border:1px solid var(--border);
+  border-radius:10px;color:var(--text);font-family:'Nunito',sans-serif;font-weight:800;
+  font-size:.78rem;cursor:pointer;transition:all .25s}
+.shop-btn:hover{background:var(--surface3);border-color:rgba(255,179,0,.4)}
+.shop-btn.afford{background:linear-gradient(135deg,rgba(255,179,0,.18),rgba(255,109,0,.12));
+  border-color:rgba(255,179,0,.45);color:var(--c3)}
+.levels-row{display:flex;gap:1rem;overflow-x:auto;padding-bottom:.5rem}
+.lv-card{flex-shrink:0;width:148px;background:var(--surface);border:1px solid var(--border);
+  border-radius:14px;padding:1.2rem;text-align:center;cursor:pointer;transition:all .25s}
+.lv-card.active{border-color:rgba(162,60,255,.5);box-shadow:0 0 24px rgba(162,60,255,.2);
+  background:linear-gradient(135deg,var(--surface),rgba(162,60,255,.08))}
+.lv-card:hover{transform:translateY(-3px)}
+.lv-badge{font-size:1.6rem;margin-bottom:.4rem}
+.lv-num{font-family:'Raleway',sans-serif;font-size:1.8rem;font-weight:900;line-height:1}
+.lv-name{font-size:.68rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;margin:.5rem 0 .6rem}
+.lv-req{font-size:.65rem;color:var(--muted);line-height:1.5}
+.two-col{display:grid;grid-template-columns:1fr 340px;gap:2rem;align-items:start}
+.act-feed{border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.act-item{display:flex;align-items:flex-start;gap:.9rem;padding:1rem 1.25rem;
+  border-bottom:1px solid var(--border);transition:background .2s}
+.act-item:last-child{border-bottom:none}
+.act-item:hover{background:rgba(255,255,255,.02)}
+.act-ava{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:.68rem;font-weight:900;color:#fff;flex-shrink:0}
+.act-body{flex:1;min-width:0}
+.act-text{font-size:.83rem;line-height:1.5}
+.act-text strong{color:var(--c5);font-weight:800}
+.act-text .song{color:var(--c3);font-weight:700}
+.act-pts{font-size:.68rem;font-weight:900;color:var(--c4);background:rgba(60,255,168,.1);
+  border:1px solid rgba(60,255,168,.22);border-radius:100px;padding:.12rem .5rem;
+  margin-top:.2rem;display:inline-block}
+.act-time{font-size:.62rem;color:var(--muted);margin-top:.2rem}
+.top-list{border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.top-item{display:flex;align-items:center;gap:.8rem;padding:.85rem 1.2rem;
+  border-bottom:1px solid var(--border);transition:background .2s}
+.top-item:last-child{border-bottom:none}
+.top-item:hover{background:rgba(255,255,255,.02)}
+.top-rank{width:26px;font-family:'Raleway',sans-serif;font-size:.88rem;font-weight:900;text-align:center;flex-shrink:0}
+.top-ava{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:.68rem;font-weight:900;color:#fff;flex-shrink:0}
+.top-info{flex:1;min-width:0}
+.top-name{font-size:.84rem;font-weight:800}
+.top-sub{font-size:.63rem;color:var(--muted);margin-top:.12rem}
+.top-score{font-family:'Raleway',sans-serif;font-size:1rem;font-weight:900;
+  background:linear-gradient(90deg,var(--c3),var(--c2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.gen-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:1rem}
+.gen-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  padding:1.2rem;text-align:center;cursor:pointer;transition:all .25s;overflow:hidden;position:relative}
+.gen-card::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity .3s;border-radius:14px;pointer-events:none}
+.gen-card:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.14)}
+.gen-card:hover::before{opacity:1}
+.gc1b::before{background:linear-gradient(135deg,rgba(255,60,172,.15),transparent)}
+.gc2b::before{background:linear-gradient(135deg,rgba(255,156,60,.15),transparent)}
+.gc3b::before{background:linear-gradient(135deg,rgba(162,60,255,.15),transparent)}
+.gc4b::before{background:linear-gradient(135deg,rgba(60,200,255,.15),transparent)}
+.gc5b::before{background:linear-gradient(135deg,rgba(60,255,168,.15),transparent)}
+.gc6b::before{background:linear-gradient(135deg,rgba(255,224,60,.15),transparent)}
+.gen-card:hover .ge{transform:scale(1.2) rotate(-6deg)}
+.ge{font-size:2rem;margin-bottom:.55rem;display:block;transition:transform .2s}
+.gn{font-size:.76rem;font-weight:900;letter-spacing:.5px;text-transform:uppercase;margin-bottom:.2rem}
+.gc{font-size:.63rem;color:var(--muted)}
+.post-wrap{background:var(--surface);border:1px solid var(--border);border-radius:20px;
+  padding:2.5rem;position:relative;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.post-wrap::before{content:'';position:absolute;top:-80px;right:-80px;width:260px;height:260px;
+  background:radial-gradient(circle,rgba(255,60,172,.12),transparent 70%);pointer-events:none}
+.post-bonus{display:flex;align-items:center;gap:.5rem;
+  background:linear-gradient(135deg,rgba(60,255,168,.1),rgba(60,200,255,.1));
+  border:1px solid rgba(60,255,168,.25);border-radius:100px;padding:.4rem 1rem;
+  font-size:.72rem;font-weight:800;color:var(--c4);width:fit-content;margin-bottom:1.5rem}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+.fg{display:flex;flex-direction:column;gap:.4rem}
+.fg.full{grid-column:1/-1}
+.fl{font-size:.68rem;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.fi,.fs,.fta{background:var(--surface2);border:1px solid var(--border);border-radius:10px;
+  color:var(--text);font-family:'Nunito',sans-serif;font-size:.9rem;padding:.75rem 1rem;
+  outline:none;transition:border-color .2s,box-shadow .2s;width:100%}
+.fi:focus,.fs:focus,.fta:focus{border-color:var(--c1);box-shadow:0 0 0 3px rgba(255,60,172,.15)}
+.fta{resize:vertical;min-height:90px}
+.fs{appearance:none;cursor:pointer}
+.fs option{background:var(--surface2)}
+.form-foot{display:flex;align-items:center;justify-content:space-between;margin-top:1.25rem;flex-wrap:wrap;gap:1rem}
+.form-note{font-size:.7rem;color:var(--muted);font-style:italic}
+.submit-btn{background:linear-gradient(135deg,var(--c1),var(--c6));color:white;border:none;
+  padding:.9rem 2.2rem;font-family:'Nunito',sans-serif;font-weight:900;font-size:.88rem;
+  letter-spacing:1px;text-transform:uppercase;cursor:pointer;border-radius:50px;
+  box-shadow:0 4px 20px rgba(255,60,172,.4);transition:all .25s}
+.submit-btn:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(255,60,172,.5);filter:brightness(1.1)}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.76);backdrop-filter:blur(14px);
+  z-index:1000;display:flex;align-items:center;justify-content:center;padding:1rem;
+  opacity:0;pointer-events:none;transition:opacity .25s}
+.modal-overlay.active{opacity:1;pointer-events:all}
+.modal{background:var(--surface);border:1px solid rgba(255,255,255,.1);border-radius:20px;
+  width:100%;max-width:580px;transform:scale(.95) translateY(10px);transition:transform .25s;
+  overflow:hidden;max-height:92vh;display:flex;flex-direction:column}
+.modal-overlay.active .modal{transform:scale(1) translateY(0)}
+.modal-hdr{display:flex;align-items:center;justify-content:space-between;
+  padding:1.4rem 1.75rem;border-bottom:1px solid var(--border);
+  background:linear-gradient(135deg,rgba(255,60,172,.06),rgba(162,60,255,.06))}
+.modal-title{font-family:'Raleway',sans-serif;font-size:1.15rem;font-weight:900}
+.modal-pts-tag{display:flex;align-items:center;gap:.4rem;font-size:.75rem;font-weight:900;
+  background:linear-gradient(135deg,rgba(255,179,0,.2),rgba(255,109,0,.15));
+  border:1px solid rgba(255,179,0,.35);border-radius:100px;padding:.32rem .75rem;color:var(--c3)}
+.modal-close{background:none;border:none;color:var(--muted);font-size:1.1rem;cursor:pointer;
+  padding:.3rem;transition:color .2s;margin-left:.5rem}
+.modal-close:hover{color:var(--text)}
+.modal-body{padding:1.5rem 1.75rem;overflow-y:auto;flex:1}
+.modal-q{background:var(--surface2);border-left:4px solid var(--c1);
+  border-radius:0 12px 12px 0;padding:1rem 1.25rem;margin-bottom:1.25rem}
+.mq-text{font-size:.98rem;font-weight:700;line-height:1.4;margin-bottom:.4rem}
+.mq-lyric{font-size:.76rem;color:var(--muted);font-style:italic}
+.replies{display:flex;flex-direction:column;gap:.85rem;margin-bottom:1.25rem;max-height:260px;overflow-y:auto}
+.reply{display:flex;gap:.75rem;align-items:flex-start}
+.r-ava{width:34px;height:34px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;
+  justify-content:center;font-size:.63rem;font-weight:900;color:#fff}
+.r-bubble{background:var(--surface2);border:1px solid var(--border);
+  border-radius:0 12px 12px 12px;padding:.8rem 1rem;flex:1}
+.r-name{font-size:.7rem;font-weight:900;color:var(--c5);margin-bottom:.3rem}
+.r-text{font-size:.83rem;line-height:1.5}
+.r-song{color:var(--c3);font-weight:800}
+.r-acts{display:flex;gap:.8rem;margin-top:.5rem}
+.r-act{font-size:.63rem;font-weight:800;letter-spacing:.5px;text-transform:uppercase;
+  color:var(--muted);cursor:pointer;transition:color .2s;background:none;border:none;font-family:'Nunito',sans-serif}
+.r-act:hover{color:var(--c4)}
+.reply-form{display:flex;gap:.75rem;border-top:1px solid var(--border);padding-top:1.25rem}
+.r-input{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:10px;
+  color:var(--text);font-family:'Nunito',sans-serif;font-size:.88rem;padding:.7rem 1rem;
+  outline:none;transition:border-color .2s}
+.r-input:focus{border-color:var(--c1)}
+.r-send{background:linear-gradient(135deg,var(--c4),var(--c5));color:#000;border:none;
+  padding:.7rem 1.2rem;font-family:'Nunito',sans-serif;font-weight:900;font-size:.78rem;
+  cursor:pointer;border-radius:10px;transition:all .2s;white-space:nowrap}
+.r-send:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.toast{position:fixed;bottom:2rem;right:2rem;z-index:2000;
+  background:var(--surface2);border:1px solid rgba(60,255,168,.4);border-radius:16px;
+  padding:1rem 1.4rem;display:flex;align-items:center;gap:.75rem;
+  box-shadow:0 8px 32px rgba(0,0,0,.4);
+  transform:translateX(200%);transition:transform .35s cubic-bezier(.175,.885,.32,1.275);max-width:300px}
+.toast.show{transform:translateX(0)}
+.toast-icon{font-size:1.4rem;flex-shrink:0}
+.toast-text strong{color:var(--c4);display:block;font-size:.88rem;margin-bottom:.1rem}
+.toast-text span{color:var(--muted);font-size:.73rem}
+.confetti-p{position:fixed;width:8px;height:8px;border-radius:2px;pointer-events:none;z-index:9999;
+  animation:cfall 2.5s ease-in forwards}
+@keyframes cfall{0%{opacity:1;transform:translateY(-20px) rotate(0deg)}
+  100%{opacity:0;transform:translateY(100vh) rotate(720deg)}}
+.xp-pop{position:fixed;top:80px;right:2rem;z-index:500;
+  background:linear-gradient(135deg,rgba(162,60,255,.92),rgba(60,200,255,.92));
+  border-radius:100px;padding:.55rem 1.2rem;font-weight:900;font-size:.85rem;color:#fff;
+  box-shadow:0 4px 24px rgba(162,60,255,.5);
+  transform:translateY(-20px);opacity:0;transition:all .4s cubic-bezier(.175,.885,.32,1.275);pointer-events:none}
+.xp-pop.show{transform:translateY(0);opacity:1}
+footer{position:relative;z-index:1;border-top:1px solid var(--border);
+  padding:2rem 2.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+.foot-logo{font-family:'Raleway',sans-serif;font-weight:900;font-size:1.3rem;
+  background:linear-gradient(90deg,var(--c1),var(--c3),var(--c4));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:translateX(0)}}
+@media(max-width:900px){
+  .two-col{grid-template-columns:1fr}
+  .rb-chips{width:100%;margin-left:0}
+  .form-row{grid-template-columns:1fr}
+  nav{padding:.9rem 1.25rem}
+  .nav-links{display:none}
+}
+</style>
+</head>
+<body>
+<div class="stars" id="stars"></div>
+<div class="mesh"></div>
+<div class="xp-pop" id="xpPop">+50🪙</div>
+
+<nav>
+  <div class="nav-logo">🎵 Melodía</div>
+  <ul class="nav-links">
+    <li><a href="#explorar">🔍 Explorar</a></li>
+    <li><a href="#tienda">🎁 Tienda</a></li>
+    <li><a href="#niveles">🏆 Niveles</a></li>
+    <li><a href="#comunidad">👥 Comunidad</a></li>
+    <li><a href="#publicar">✏️ Publicar</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="player-lvl">⭐ Nv.7 Oyente Pro
+      <div class="lvl-bar-w"><div class="lvl-bar"></div></div>
+      <span style="font-size:.68rem;color:var(--muted)">62%</span>
+    </div>
+    <div class="player-coins" id="coinBadge" onclick="showToast('💰 Tu saldo','Tienes 1,240 monedas disponibles','💰')">
+      🪙 <span id="coinAmt">1,240</span>
+    </div>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-badge">🎶 Red social musical gamificada · ¡Gana premios reales!</div>
+  <h1 class="hero-title">Esa canción que<br/><span class="grad">¡no puedes olvidar!</span></h1>
+  <p class="hero-sub">Describe lo que recuerdas y la comunidad te ayuda 🎵 Ayuda a otros y <strong style="color:var(--c3)">gana 🪙 monedas</strong> canjeables por <strong style="color:var(--c1)">Spotify, conciertos y más</strong></p>
+  <div class="search-wrap">
+    <div class="search-box">
+      <input class="search-input" id="mainSearch" type="text" placeholder='🎵 "una canción de los 90 que habla del mar..."'/>
+      <button class="search-btn" onclick="doSearch()">🔍 Buscar</button>
+    </div>
+    <div class="hot-tags">
+      <span class="hot-tag" onclick="fillTag(this)">🎸 Rock clásico</span>
+      <span class="hot-tag" onclick="fillTag(this)">💃 Reggaeton antiguo</span>
+      <span class="hot-tag" onclick="fillTag(this)">🌙 Baladas tristes</span>
+      <span class="hot-tag" onclick="fillTag(this)">⚡ Electrónica 2000s</span>
+      <span class="hot-tag" onclick="fillTag(this)">🎷 Jazz suave</span>
+      <span class="hot-tag" onclick="fillTag(this)">🌴 Cumbia y salsa</span>
+    </div>
+  </div>
+</div>
+
+<div class="live-bar">
+  <div class="live-pill"><div class="live-dot"></div>EN VIVO</div>
+  <div class="live-stats">
+    <div class="ls"><strong id="liveCount">247</strong> en línea</div>
+    <div class="ls"><strong>1,842</strong> ✅ resueltas</div>
+    <div class="ls"><strong>48,610</strong> 🪙 repartidas</div>
+  </div>
+  <div class="ticker">
+    <div class="ticker-inner">
+      <span class="ticker-item">🏆 <span class="hl">@diego_melodias</span> ganó +200🪙 identificando "Cielo Rojo" de Pedro Infante</span>
+      <span class="ticker-item">🎉 <span class="hl">@sara_lyrics</span> subió al Nivel 10 "Maestra Musical" 🌟</span>
+      <span class="ticker-item">❓ <span class="hl">@carlos23</span> busca cumbia de acordeón 80s — recompensa 150🪙</span>
+      <span class="ticker-item">✅ <span class="hl">@ana_soul</span> resolvió: "Oye Como Va" de Santana — 3 helpers ganaron puntos</span>
+      <span class="ticker-item">🔥 La pregunta de <span class="hl">@maria_rock</span> lleva 12 respuestas ¡Únete!</span>
+      <span class="ticker-item">🏆 <span class="hl">@diego_melodias</span> ganó +200🪙 identificando "Cielo Rojo" de Pedro Infante</span>
+      <span class="ticker-item">🎉 <span class="hl">@sara_lyrics</span> subió al Nivel 10 "Maestra Musical" 🌟</span>
+      <span class="ticker-item">❓ <span class="hl">@carlos23</span> busca cumbia de acordeón 80s — recompensa 150🪙</span>
+      <span class="ticker-item">✅ <span class="hl">@ana_soul</span> resolvió: "Oye Como Va" de Santana — 3 helpers ganaron puntos</span>
+      <span class="ticker-item">🔥 La pregunta de <span class="hl">@maria_rock</span> lleva 12 respuestas ¡Únete!</span>
+    </div>
+  </div>
+</div>
+
+<div class="rb"><div class="rb-inner">
+  <div class="rb-glow"></div>
+  <div class="rb-content">
+    <span class="rb-icon">🎁</span>
+    <div>
+      <div class="rb-hl">🏪 Tienda de Recompensas</div>
+      <p class="rb-p">Ayuda a otros a encontrar su canción y acumula <strong style="color:var(--c3)">🪙 monedas</strong> canjeables por premios reales. ¡Cada respuesta correcta suma!</p>
+    </div>
+    <div class="rb-chips">
+      <div class="rchip" onclick="scrollShop()"><span class="rchip-icon">🎧</span><div><div class="rchip-name">Audífonos Sony</div><div class="rchip-cost">🪙 5,000</div></div></div>
+      <div class="rchip" onclick="scrollShop()"><span class="rchip-icon">🎟️</span><div><div class="rchip-name">Entradas concierto</div><div class="rchip-cost">🪙 3,200</div></div></div>
+      <div class="rchip" onclick="scrollShop()"><span class="rchip-icon">🎵</span><div><div class="rchip-name">Spotify Premium</div><div class="rchip-cost">🪙 800</div></div></div>
+    </div>
+  </div>
+</div></div>
+
+<section id="explorar">
+  <div class="sec-head">
+    <h2 class="sec-title">🔥 Preguntas <span class="c1">activas</span></h2>
+    <a href="#" class="see-all">Ver todas →</a>
+  </div>
+  <div class="q-grid" id="questionsGrid">
+    <div class="q-card hot" onclick="openModal('q1')">
+      <div class="q-top"><div class="q-badge qb-hot">🔥 Popular</div><div class="q-pts">🪙 150 pts</div></div>
+      <p class="q-text">¿Alguien sabe cómo se llama esa canción que dice "cuando el cielo se pinta de rojo"?</p>
+      <div class="q-lyric">🎵 "...y tú te vas sin decir adiós, dejando solo el eco de tu voz..."</div>
+      <div class="q-footer"><div class="q-ava" style="background:linear-gradient(135deg,#ff3cac,#a23cff)">MR</div><span class="q-user">@maria_rock</span><span class="q-gp gp-rock">🎸 Rock</span><div class="q-stats"><span class="q-stat">💬 12</span><span class="q-stat">❤️ 34</span></div></div>
+    </div>
+    <div class="q-card new-q" onclick="openModal('q2')">
+      <div class="q-top"><div class="q-badge qb-live">🟢 En vivo</div><div class="q-pts">🪙 120 pts</div></div>
+      <p class="q-text">Busco un tema de reggaeton del 2005-2008, beat muy lento y el coro hablaba de lluvia</p>
+      <div class="q-lyric">🎵 "...lluvia, lluvia cae sobre mí... [algo así]..."</div>
+      <div class="q-footer"><div class="q-ava" style="background:linear-gradient(135deg,#a23cff,#3cc8ff)">JB</div><span class="q-user">@jose_beats</span><span class="q-gp gp-latino">💃 Latino</span><div class="q-stats"><span class="q-stat">💬 5</span><span class="q-stat">❤️ 18</span></div></div>
+    </div>
+    <div class="q-card" onclick="openModal('q3')">
+      <div class="q-top"><div class="q-badge qb-live">🟢 En vivo</div><div class="q-pts">🪙 200 pts</div></div>
+      <p class="q-text">¿Cómo se llama ese artista que mezcla flamenco con techno? Fue tendencia en 2019</p>
+      <div class="q-lyric">🎵 [Instrumental — palmas flamencas + bajo sintetizado muy potente]</div>
+      <div class="q-footer"><div class="q-ava" style="background:linear-gradient(135deg,#3cffa8,#3cc8ff)">AL</div><span class="q-user">@ana_loops</span><span class="q-gp gp-electro">⚡ Electro</span><div class="q-stats"><span class="q-stat">💬 8</span><span class="q-stat">❤️ 27</span></div></div>
+    </div>
+    <div class="q-card hot" onclick="openModal('q4')">
+      <div class="q-top"><div class="q-badge qb-hot">🔥 Popular</div><div class="q-pts">🪙 175 pts</div></div>
+      <p class="q-text">Canción de pop años 2000 con mujer cantando sobre olvidar a alguien, muy melódica</p>
+      <div class="q-lyric">🎵 "...forget you, forget this, move on and be free..."</div>
+      <div class="q-footer"><div class="q-ava" style="background:linear-gradient(135deg,#ffe03c,#ff6b6b)">LP</div><span class="q-user">@laura_pop</span><span class="q-gp gp-pop">🎤 Pop</span><div class="q-stats"><span class="q-stat">💬 19</span><span class="q-stat">❤️ 52</span></div></div>
+    </div>
+    <div class="q-card solved" onclick="openModal('q5')">
+      <div class="q-top"><div class="q-badge qb-solved">✅ Resuelta</div><div class="q-pts" style="opacity:.5">🪙 100 pts</div></div>
+      <p class="q-text">Cumbia con acordeón muy característico en una boda — coro hablaba del mar</p>
+      <div class="q-lyric">🎵 "...a la orilla del mar te espero, mi amor marinero..."</div>
+      <div class="q-footer"><div class="q-ava" style="background:linear-gradient(135deg,#ff9c3c,#ff3cac)">CR</div><span class="q-user">@carlos_radio</span><span class="q-gp gp-latino">💃 Latino</span><div class="q-stats"><span class="q-stat">💬 23</span><span class="q-stat">❤️ 41</span></div></div>
+    </div>
+    <div class="q-card" onclick="openModal('q6')">
+      <div class="q-top"><div class="q-badge qb-live">🟢 En vivo</div><div class="q-pts">🪙 250 pts</div></div>
+      <p class="q-text">¿Quién es el artista argentino de los 90 que mezclaba jazz con bossa nova?</p>
+      <div class="q-lyric">🎵 [Solo de saxofón — muy lento, melancólico, noche porteña]</div>
+      <div class="q-footer"><div class="q-ava" style="background:linear-gradient(135deg,#667eea,#764ba2)">PV</div><span class="q-user">@pablo_vinyl</span><span class="q-gp gp-jazz">🎷 Jazz</span><div class="q-stats"><span class="q-stat">💬 3</span><span class="q-stat">❤️ 9</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="tienda" style="padding-top:0">
+  <div class="sec-head">
+    <h2 class="sec-title">🛍️ Tienda de <span class="c2">Recompensas</span></h2>
+    <span style="font-size:.78rem;color:var(--muted);font-weight:700">Tu saldo: <strong style="color:var(--c3)" id="shopBal">🪙 1,240</strong></span>
+  </div>
+  <div class="shop-grid">
+    <div class="shop-card sc1"><span class="shop-tag st-pop">⭐ Popular</span><span class="shop-emo">🎵</span><div class="shop-name">Spotify Premium</div><div class="shop-desc">1 mes sin anuncios — escucha sin límites donde quieras</div><div class="shop-price">🪙 800</div><button class="shop-btn afford" onclick="buy('Spotify Premium',800)">🛒 Canjear ahora</button></div>
+    <div class="shop-card sc2"><span class="shop-tag st-new">✨ Nuevo</span><span class="shop-emo">🎟️</span><div class="shop-name">Entrada Concierto</div><div class="shop-desc">Entrada para conciertos seleccionados de artistas locales</div><div class="shop-price">🪙 3,200</div><button class="shop-btn" onclick="buy('Entrada Concierto',3200)">🛒 Canjear</button></div>
+    <div class="shop-card sc3"><span class="shop-tag st-lim">⏳ Limitado</span><span class="shop-emo">🎧</span><div class="shop-name">Audífonos Sony</div><div class="shop-desc">Sony WH-1000XM5 con cancelación activa de ruido</div><div class="shop-price">🪙 5,000</div><button class="shop-btn" onclick="buy('Audífonos Sony',5000)">🛒 Canjear</button></div>
+    <div class="shop-card sc4"><span class="shop-emo">🏷️</span><div class="shop-name">Badge Exclusivo</div><div class="shop-desc">Badge animado "Gurú Musical" para tu perfil público</div><div class="shop-price">🪙 400</div><button class="shop-btn afford" onclick="buy('Badge Exclusivo',400)">🛒 Canjear ahora</button></div>
+    <div class="shop-card sc5"><span class="shop-tag st-new">✨ Nuevo</span><span class="shop-emo">🎤</span><div class="shop-name">Apple Music 3m</div><div class="shop-desc">Tres meses de Apple Music — millones de canciones</div><div class="shop-price">🪙 2,100</div><button class="shop-btn" onclick="buy('Apple Music',2100)">🛒 Canjear</button></div>
+    <div class="shop-card sc6"><span class="shop-emo">⭐</span><div class="shop-name">Pregunta Prioritaria</div><div class="shop-desc">Destaca tu pregunta 24h para atraer más respuestas</div><div class="shop-price">🪙 200</div><button class="shop-btn afford" onclick="buy('Pregunta Prioritaria',200)">🛒 Canjear ahora</button></div>
+  </div>
+</section>
+
+<section id="niveles" style="padding-top:0">
+  <div class="sec-head"><h2 class="sec-title">🏆 Sistema de <span class="c3">Niveles</span></h2></div>
+  <div class="levels-row">
+    <div class="lv-card"><div class="lv-badge">🌱</div><div class="lv-num" style="color:var(--c4)">Nv.1</div><div class="lv-name" style="color:var(--c4)">Oyente</div><div class="lv-req">0–100 pts<br/>Acceso básico</div></div>
+    <div class="lv-card"><div class="lv-badge">🎵</div><div class="lv-num" style="color:var(--c5)">Nv.3</div><div class="lv-name" style="color:var(--c5)">Melómano</div><div class="lv-req">300 pts<br/>+10% recompensas</div></div>
+    <div class="lv-card"><div class="lv-badge">🎸</div><div class="lv-num" style="color:var(--c2)">Nv.5</div><div class="lv-name" style="color:var(--c2)">Coleccionista</div><div class="lv-req">700 pts<br/>Badge especial</div></div>
+    <div class="lv-card active"><div class="lv-badge">🌟</div><div class="lv-num" style="color:var(--c6)">Nv.7</div><div class="lv-name" style="color:var(--c6)">Oyente Pro ← Tú</div><div class="lv-req">1,200 pts<br/>+25% bonus</div></div>
+    <div class="lv-card"><div class="lv-badge">🎭</div><div class="lv-num" style="color:var(--c1)">Nv.9</div><div class="lv-name" style="color:var(--c1)">DJ Experto</div><div class="lv-req">2,000 pts<br/>Tienda premium</div></div>
+    <div class="lv-card"><div class="lv-badge">🏅</div><div class="lv-num" style="color:var(--c3)">Nv.10</div><div class="lv-name" style="color:var(--c3)">Maestro Musical</div><div class="lv-req">3,500 pts<br/>Doble recompensas</div></div>
+    <div class="lv-card"><div class="lv-badge">👑</div><div class="lv-num" style="background:linear-gradient(90deg,var(--c3),var(--c1));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">MAX</div><div class="lv-name" style="color:var(--c3)">Leyenda</div><div class="lv-req">10,000 pts<br/>Premios físicos</div></div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="sec-head"><h2 class="sec-title">🎼 Explorar por <span class="c2">Género</span></h2></div>
+  <div class="gen-grid">
+    <div class="gen-card gc1b" onclick="filterG('Pop')"><span class="ge">🎤</span><div class="gn">Pop</div><div class="gc">342 búsquedas</div></div>
+    <div class="gen-card gc2b" onclick="filterG('Rock')"><span class="ge">🎸</span><div class="gn">Rock</div><div class="gc">218 búsquedas</div></div>
+    <div class="gen-card gc3b" onclick="filterG('Latino')"><span class="ge">💃</span><div class="gn">Latino</div><div class="gc">487 búsquedas</div></div>
+    <div class="gen-card gc4b" onclick="filterG('Electrónica')"><span class="ge">⚡</span><div class="gn">Electro</div><div class="gc">156 búsquedas</div></div>
+    <div class="gen-card gc5b" onclick="filterG('Jazz')"><span class="ge">🎷</span><div class="gn">Jazz</div><div class="gc">89 búsquedas</div></div>
+    <div class="gen-card gc6b" onclick="filterG('Clásica')"><span class="ge">🎻</span><div class="gn">Clásica</div><div class="gc">63 búsquedas</div></div>
+    <div class="gen-card gc1b" onclick="filterG('Hip-Hop')"><span class="ge">🎤</span><div class="gn">Hip-Hop</div><div class="gc">201 búsquedas</div></div>
+    <div class="gen-card gc2b" onclick="filterG('Metal')"><span class="ge">🤘</span><div class="gn">Metal</div><div class="gc">77 búsquedas</div></div>
+  </div>
+</section>
+
+<section id="comunidad" style="padding-top:0">
+  <div class="two-col">
+    <div>
+      <div class="sec-head"><h2 class="sec-title">⚡ Actividad <span class="c1">reciente</span></h2><a href="#" class="see-all">Ver todo →</a></div>
+      <div class="act-feed" id="actFeed">
+        <div class="act-item"><div class="act-ava" style="background:linear-gradient(135deg,#ffd166,#ff9a3c)">DM</div><div class="act-body"><div class="act-text">🏆 <strong>@diego_melodias</strong> respondió a <strong>@laura_pop</strong> con <span class="song">"Since U Been Gone" de Kelly Clarkson</span></div><div class="act-pts">+200 🪙 ganados</div><div class="act-time">hace 2 min</div></div></div>
+        <div class="act-item"><div class="act-ava" style="background:linear-gradient(135deg,#a056ff,#6c3483)">RP</div><div class="act-body"><div class="act-text">💬 <strong>@roberto_prog</strong> y <strong>@valeria_tunes</strong> debaten sobre música de los 80s — ¡únete!</div><div class="act-time">hace 5 min</div></div></div>
+        <div class="act-item"><div class="act-ava" style="background:linear-gradient(135deg,#06d6a0,#048a81)">MV</div><div class="act-body"><div class="act-text">🎵 <strong>@miguel_vinyl</strong> publicó: <em>"¿Quién cantaba esa balada italiana de los 90?"</em></div><div class="act-pts">Recompensa: 180 🪙</div><div class="act-time">hace 8 min</div></div></div>
+        <div class="act-item"><div class="act-ava" style="background:linear-gradient(135deg,#ff6b9d,#c0392b)">VT</div><div class="act-body"><div class="act-text">✅ <strong>@valeria_tunes</strong> marcó como resuelta — era <span class="song">"Macarena" de Los del Río</span> 🎉</div><div class="act-pts">+50 🪙 al helper ganador</div><div class="act-time">hace 15 min</div></div></div>
+        <div class="act-item"><div class="act-ava" style="background:linear-gradient(135deg,#667eea,#764ba2)">NF</div><div class="act-body"><div class="act-text">👋 <strong>@nora_folk</strong> se unió y publicó su primera búsqueda</div><div class="act-pts">Bienvenida: +100 🪙 de regalo</div><div class="act-time">hace 22 min</div></div></div>
+      </div>
+    </div>
+    <div>
+      <div class="sec-head"><h2 class="sec-title" style="font-size:1.5rem">👑 Top <span class="c2">Helpers</span></h2></div>
+      <div class="top-list">
+        <div class="top-item"><span class="top-rank" style="color:var(--c3)">🥇</span><div class="top-ava" style="background:linear-gradient(135deg,#ffd166,#ff9a3c)">DM</div><div class="top-info"><div class="top-name">@diego_melodias</div><div class="top-sub">47 respuestas ✅ · Nv.10</div></div><div class="top-score">1,240🪙</div></div>
+        <div class="top-item"><span class="top-rank" style="color:#c0c0c0">🥈</span><div class="top-ava" style="background:linear-gradient(135deg,#a8c0ff,#3f2b96)">SL</div><div class="top-info"><div class="top-name">@sara_lyrics</div><div class="top-sub">38 respuestas ✅ · Nv.9</div></div><div class="top-score">980🪙</div></div>
+        <div class="top-item"><span class="top-rank" style="color:#cd7f32">🥉</span><div class="top-ava" style="background:linear-gradient(135deg,#06d6a0,#048a81)">MV</div><div class="top-info"><div class="top-name">@miguel_vinyl</div><div class="top-sub">31 respuestas ✅ · Nv.8</div></div><div class="top-score">720🪙</div></div>
+        <div class="top-item"><span class="top-rank">4</span><div class="top-ava" style="background:linear-gradient(135deg,#ff6b9d,#c0392b)">VT</div><div class="top-info"><div class="top-name">@valeria_tunes</div><div class="top-sub">24 respuestas ✅ · Nv.7</div></div><div class="top-score">580🪙</div></div>
+        <div class="top-item"><span class="top-rank">5</span><div class="top-ava" style="background:linear-gradient(135deg,#a056ff,#6c3483)">RP</div><div class="top-info"><div class="top-name">@roberto_prog</div><div class="top-sub">19 respuestas ✅ · Nv.6</div></div><div class="top-score">440🪙</div></div>
+        <div class="top-item" style="background:rgba(255,60,172,.04);border-top:1px solid rgba(255,60,172,.2)"><span class="top-rank" style="color:var(--c1)">★</span><div class="top-ava" style="background:linear-gradient(135deg,#ff3cac,#a23cff)">TÚ</div><div class="top-info"><div class="top-name" style="color:var(--c1)">@tú — Tu posición</div><div class="top-sub">0 respuestas · Nv.7</div></div><div class="top-score" style="color:var(--c1)" id="myScore">1,240🪙</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="publicar" style="padding-bottom:5rem;padding-top:0">
+  <div class="post-wrap">
+    <div class="post-bonus">✨ Por publicar una pregunta ganarás +30 🪙 automáticamente</div>
+    <h2 style="font-family:'Raleway',sans-serif;font-size:clamp(1.4rem,3vw,2rem);font-weight:900;margin-bottom:1.5rem">
+      🎵 ¿No encuentras tu <span style="background:linear-gradient(90deg,var(--c1),var(--c3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">canción?</span>
+    </h2>
+    <div class="form-row">
+      <div class="fg"><label class="fl">📝 Tu pregunta</label><input class="fi" type="text" id="postTitle" placeholder="¿Cómo se llama la canción que dice...?"/></div>
+      <div class="fg"><label class="fl">🎼 Género musical</label><select class="fs" id="postGenre"><option value="">— Seleccionar —</option><option>🎤 Pop</option><option>🎸 Rock</option><option>💃 Latino / Reggaeton</option><option>⚡ Electrónica</option><option>🎷 Jazz / Blues</option><option>🎻 Clásica</option><option>🤘 Hip-Hop / Rap</option><option>🎵 Otro</option></select></div>
+    </div>
+    <div class="form-row">
+      <div class="fg full"><label class="fl">🎵 Letra o fragmento que recuerdas</label><textarea class="fta" id="postLyric" placeholder="Escribe cualquier fragmento aunque esté incompleto o no sea exacto..."></textarea></div>
+    </div>
+    <div class="form-row">
+      <div class="fg"><label class="fl">📅 Época aproximada</label><select class="fs" id="postEpoch"><option value="">— Década —</option><option>Antes de 1960</option><option>1960s</option><option>1970s</option><option>1980s</option><option>1990s</option><option>2000s</option><option>2010s</option><option>2020s</option><option>No lo sé</option></select></div>
+      <div class="fg"><label class="fl">🪙 Recompensa a ofrecer</label><select class="fs" id="postReward"><option>🪙 50 monedas (básico)</option><option>🪙 100 monedas (estándar)</option><option>🪙 200 monedas (premium)</option><option>🪙 500 monedas (¡urgente!)</option></select></div>
+    </div>
+    <div class="form-foot">
+      <p class="form-note">💡 A mayor recompensa, más rápido responden</p>
+      <button class="submit-btn" onclick="submitPost()">🚀 Publicar y ganar 30🪙</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="foot-logo">🎵 Melodía</div>
+  <p style="font-size:.7rem;color:var(--muted)">Conectando personas a través de la música · 2024 · Hecho con ❤️</p>
+  <p style="font-size:.75rem;color:var(--muted)">🌟 "La música es el idioma universal de la humanidad"</p>
+</footer>
+
+<div class="modal-overlay" id="modalOverlay" onclick="closeIfOut(event)">
+  <div class="modal">
+    <div class="modal-hdr">
+      <h3 class="modal-title" id="modalTitle">🎵 Ayuda a encontrar esta canción</h3>
+      <div style="display:flex;align-items:center;gap:.5rem">
+        <div class="modal-pts-tag" id="modalPts">🪙 150 pts</div>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-q"><div class="mq-text" id="mqText"></div><div class="mq-lyric" id="mqLyric"></div></div>
+      <div class="replies" id="repliesList"></div>
+      <div class="reply-form">
+        <input class="r-input" id="replyInput" type="text" placeholder="🎵 Escribe el nombre de la canción o artista..."/>
+        <button class="r-send" onclick="submitReply()">Responder +50🪙 →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <span class="toast-icon" id="tIcon">🎵</span>
+  <div class="toast-text"><strong id="tTitle">¡Genial!</strong><span id="tMsg">Acción completada</span></div>
+</div>
+
+<script>
+(function(){
+  const s=document.getElementById('stars');
+  const cols=['#ff3cac','#ffe03c','#3cffa8','#3cc8ff','#a23cff','#ff9c3c','#fff'];
+  for(let i=0;i<80;i++){
+    const d=document.createElement('div');d.className='star';
+    const sz=Math.random()*3+1;
+    d.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;
+      background:${cols[Math.floor(Math.random()*cols.length)]};
+      animation-delay:${Math.random()*3}s;animation-duration:${2+Math.random()*4}s`;
+    s.appendChild(d);
+  }
+})();
+
+const QS={
+  q1:{title:'🎵 Ayuda a encontrar esta canción',pts:'150',q:'¿Alguien sabe cómo se llama esa canción que dice "cuando el cielo se pinta de rojo"?',lyric:'🎵 "...y tú te vas sin decir adiós, dejando solo el eco de tu voz..."',replies:[
+    {u:'DM',n:'@diego_melodias',c:'linear-gradient(135deg,#ffd166,#ff9a3c)',t:'Creo que es <span class="r-song">"Cielo Rojo" de Pedro Infante</span> — canción ranchera de los 50s. ¿La escuchaste en radio AM?',l:14},
+    {u:'SL',n:'@sara_lyrics',c:'linear-gradient(135deg,#a8c0ff,#3f2b96)',t:'También podría ser <span class="r-song">"Cielito Lindo"</span> en versión romántica. ¿Recuerdas si era orquestada?',l:8}]},
+  q2:{title:'💃 Reggaeton 2005-2008 con lluvia',pts:'120',q:'Busco un tema de reggaeton del 2005-2008, beat muy lento y el coro hablaba de lluvia',lyric:'🎵 "...lluvia, lluvia cae sobre mí... [algo así]..."',replies:[
+    {u:'RP',n:'@roberto_prog',c:'linear-gradient(135deg,#a056ff,#6c3483)',t:'Suena a <span class="r-song">"La Lluvia" de Plan B ft. Wisin</span>. ¿Era dúo o solista?',l:5}]},
+  q3:{title:'⚡ Electrónica + Flamenco 2019',pts:'200',q:'¿Cómo se llama ese artista que mezcla flamenco con techno? Fue tendencia en 2019',lyric:'🎵 [Instrumental — palmas flamencas + bajo sintetizado muy potente]',replies:[
+    {u:'AL',n:'@ana_loops',c:'linear-gradient(135deg,#3cffa8,#3cc8ff)',t:'Podría ser <span class="r-song">C. Tangana etapa electrónica</span> o el proyecto <span class="r-song">Flamenco Machine</span>. ¿Dónde lo escuchaste?',l:11}]},
+  q4:{title:'🎤 Pop 2000s — olvidar a alguien',pts:'175',q:'Canción de pop años 2000 con mujer cantando sobre olvidar a alguien, muy melódica',lyric:'🎵 "...forget you, forget this, move on and be free..."',replies:[
+    {u:'LP',n:'@laura_pop',c:'linear-gradient(135deg,#ffe03c,#ff6b6b)',t:'¡Podría ser <span class="r-song">"Since U Been Gone" de Kelly Clarkson</span>! ¿Era enérgica o tranquila?',l:22},
+    {u:'VT',n:'@valeria_tunes',c:'linear-gradient(135deg,#ff6b9d,#c0392b)',t:'También suena a <span class="r-song">"So What" de Pink</span> o <span class="r-song">"Fighter" de Christina Aguilera</span>.',l:9}]},
+  q5:{title:'✅ Cumbia del mar — RESUELTA',pts:'100',q:'Cumbia con acordeón muy característico en una boda — coro hablaba del mar',lyric:'🎵 "...a la orilla del mar te espero, mi amor marinero..."',replies:[
+    {u:'CR',n:'@carlos_radio',c:'linear-gradient(135deg,#ff9a3c,#ff4d6d)',t:'¡Resuelta! Era <span class="r-song">"El Marinero" de Los Ángeles Azules</span> 🎉 ¡Gracias comunidad!',l:41}]},
+  q6:{title:'🎷 Jazz + Bossa Nova argentino',pts:'250',q:'¿Quién es el artista argentino de los 90 que mezclaba jazz con bossa nova?',lyric:'🎵 [Solo de saxofón — muy lento, melancólico, noche porteña]',replies:[]}
+};
+
+let coins=1240;
+let curQ='q1';
+
+function openModal(id){
+  curQ=id;const q=QS[id];
+  document.getElementById('modalTitle').textContent=q.title;
+  document.getElementById('modalPts').textContent=`🪙 ${q.pts} pts si aciertas`;
+  document.getElementById('mqText').textContent=q.q;
+  document.getElementById('mqLyric').textContent=q.lyric;
+  renderReplies(id);
+  document.getElementById('modalOverlay').classList.add('active');
+  document.body.style.overflow='hidden';
+}
+function renderReplies(id){
+  const el=document.getElementById('repliesList');
+  const q=QS[id];
+  el.innerHTML='';
+  if(!q.replies.length){el.innerHTML=`<p style="font-size:.76rem;color:var(--muted);text-align:center;padding:1.5rem">🎵 Sé el primero en responder — gana ${q.pts}🪙</p>`;return}
+  q.replies.forEach(r=>{
+    el.innerHTML+=`<div class="reply"><div class="r-ava" style="background:${r.c}">${r.u}</div><div class="r-bubble"><div class="r-name">${r.n}</div><div class="r-text">${r.t}</div><div class="r-acts"><button class="r-act" onclick="likeR(this)">❤️ ${r.l}</button><button class="r-act" onclick="solved(this)">✅ Marcar como correcta</button></div></div></div>`;
+  });
+}
+function closeModal(){document.getElementById('modalOverlay').classList.remove('active');document.body.style.overflow=''}
+function closeIfOut(e){if(e.target===document.getElementById('modalOverlay'))closeModal()}
+function likeR(el){const n=parseInt(el.textContent.replace('❤️ ',''))+1;el.textContent=`❤️ ${n}`;el.style.color='var(--c1)'}
+function solved(el){
+  el.textContent='🏆 ¡Correcto! Seleccionada';el.style.color='var(--c3)';
+  addCoins(parseInt(QS[curQ].pts));confetti();
+  showToast('🏆 ¡Respuesta marcada!',`+${QS[curQ].pts}🪙 enviados al helper`,'🎉');
+  setTimeout(closeModal,1500);
+}
+function submitReply(){
+  const inp=document.getElementById('replyInput');const txt=inp.value.trim();if(!txt)return;
+  QS[curQ].replies.push({u:'TÚ',n:'@tú',c:'linear-gradient(135deg,#ff3cac,#a23cff)',t:txt,l:0});
+  renderReplies(curQ);inp.value='';
+  addCoins(50);showXP('+50🪙 por responder! 🎵');
+  showToast('🎵 ¡Respuesta enviada!','+50🪙 por participar 🙌','🎵');
+}
+function doSearch(){
+  const v=document.getElementById('mainSearch').value.trim();if(!v)return;
+  showToast('🔍 Buscando...',`"${v.substring(0,35)}..."`,'🎵');
+  setTimeout(()=>document.getElementById('explorar').scrollIntoView({behavior:'smooth'}),600);
+}
+function fillTag(el){document.getElementById('mainSearch').value=el.textContent.replace(/^[^ ]+ /,'');document.getElementById('mainSearch').focus()}
+function filterG(g){showToast(`🎼 Filtrando: ${g}`,'Mostrando preguntas de este género','🔍')}
+function scrollShop(){document.getElementById('tienda').scrollIntoView({behavior:'smooth'})}
+function buy(name,cost){
+  if(coins>=cost){addCoins(-cost);confetti();showToast(`🎁 ¡${name} canjeado!`,`Saldo: 🪙 ${(coins).toLocaleString()}`,'🎉')}
+  else{const d=cost-coins;showToast('😅 Monedas insuficientes',`Faltan 🪙 ${d.toLocaleString()} — ¡ayuda a más personas!`,'💡')}
+}
+function submitPost(){
+  const t=document.getElementById('postTitle').value.trim();if(!t){document.getElementById('postTitle').focus();return}
+  const g=document.getElementById('postGenre').value;
+  const l=document.getElementById('postLyric').value.trim();
+  const rw=document.getElementById('postReward').value;
+  const pts=parseInt(rw.match(/\d+/)[0]);
+  const qid='q_'+Date.now();
+  QS[qid]={title:'🎵 '+t,pts:String(pts),q:t,lyric:l?`🎵 "${l}"`:'"[Sin letra proporcionada]"',replies:[]};
+  const grid=document.getElementById('questionsGrid');
+  const card=document.createElement('div');card.className='q-card new-q';card.style.animation='fadeUp .5s ease both';card.onclick=()=>openModal(qid);
+  card.innerHTML=`<div class="q-top"><div class="q-badge qb-new">🆕 Nueva</div><div class="q-pts">🪙 ${pts} pts</div></div><p class="q-text">${t}</p>${l?`<div class="q-lyric">🎵 "${l.substring(0,70)}${l.length>70?'...':''}"</div>`:''}<div class="q-footer"><div class="q-ava" style="background:linear-gradient(135deg,#ff3cac,#a23cff)">TÚ</div><span class="q-user">@tú</span>${g?`<span class="q-gp gp-pop">${g}</span>`:''}<div class="q-stats"><span class="q-stat">💬 0</span><span class="q-stat">❤️ 0</span></div></div>`;
+  grid.prepend(card);
+  const feed=document.getElementById('actFeed');
+  const item=document.createElement('div');item.className='act-item';item.style.animation='slideIn .4s ease both';
+  item.innerHTML=`<div class="act-ava" style="background:linear-gradient(135deg,#ff3cac,#a23cff)">TÚ</div><div class="act-body"><div class="act-text">🎵 <strong>@tú</strong> publicó: <em>"${t.substring(0,55)}${t.length>55?'...':''}"</em></div><div class="act-pts">Recompensa: ${pts}🪙</div><div class="act-time">ahora mismo</div></div>`;
+  feed.prepend(item);
+  ['postTitle','postLyric'].forEach(id=>document.getElementById(id).value='');
+  ['postGenre','postEpoch','postReward'].forEach(id=>document.getElementById(id).value='');
+  addCoins(30);confetti();
+  showToast('🚀 ¡Publicado!','+30🪙 ganados — la comunidad puede ayudarte','🎉');
+  setTimeout(()=>document.getElementById('explorar').scrollIntoView({behavior:'smooth'}),800);
+}
+function addCoins(n){
+  coins=Math.max(0,coins+n);
+  document.getElementById('coinAmt').textContent=coins.toLocaleString();
+  document.getElementById('shopBal').textContent=`🪙 ${coins.toLocaleString()}`;
+  document.getElementById('myScore').textContent=`${coins.toLocaleString()}🪙`;
+  document.querySelectorAll('.shop-btn').forEach(btn=>{
+    const m=btn.parentElement.querySelector('.shop-price');
+    if(m){const c=parseInt(m.textContent.replace(/[^\d]/g,''));btn.className='shop-btn'+(coins>=c?' afford':'')}
+  });
+}
+function showXP(msg){
+  const el=document.getElementById('xpPop');el.textContent=msg;el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),2200);
+}
+function confetti(){
+  const cols=['#ff3cac','#ffe03c','#3cffa8','#3cc8ff','#a23cff','#ff9c3c','#ff6b6b','#fff'];
+  for(let i=0;i<55;i++){
+    const c=document.createElement('div');c.className='confetti-p';
+    c.style.cssText=`left:${Math.random()*100}vw;top:${Math.random()*30}px;background:${cols[Math.floor(Math.random()*cols.length)]};animation-delay:${Math.random()*.8}s;animation-duration:${2+Math.random()*1.5}s;transform:rotate(${Math.random()*360}deg);border-radius:${Math.random()>.5?'50%':'2px'}`;
+    document.body.appendChild(c);setTimeout(()=>c.remove(),3500);
+  }
+}
+let tt;
+function showToast(title,msg,icon='🎵'){
+  clearTimeout(tt);
+  document.getElementById('tTitle').textContent=title;
+  document.getElementById('tMsg').textContent=msg;
+  document.getElementById('tIcon').textContent=icon;
+  const t=document.getElementById('toast');t.classList.add('show');
+  tt=setTimeout(()=>t.classList.remove('show'),3800);
+}
+let lc=247;
+setInterval(()=>{lc+=Math.random()>.5?Math.floor(Math.random()*3)+1:-1;lc=Math.max(220,Math.min(310,lc));document.getElementById('liveCount').textContent=lc},4500);
+document.getElementById('mainSearch').addEventListener('keydown',e=>{if(e.key==='Enter')doSearch()});
+</script>
+</body>
+</html>
